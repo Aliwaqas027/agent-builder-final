@@ -44,10 +44,22 @@ cp .env.example .env
 
 ## ⚙️ Configuration
 
-Create three agents in Dify and add their IDs to `.env`:
+### 1. Set up environment variables
+
+```bash
+# Copy the example file
+cp .env.example .env
+
+# Edit .env with your actual API keys
+```
+
+### 2. Add your API keys to `.env`
 
 ```env
+# OpenAI Configuration
 OPENAI_API_KEY=your_openai_key
+
+# Dify Configuration
 DIFY_API_KEY=your_dify_key
 DIFY_BASE_URL=https://api.dify.ai/v1
 
@@ -56,6 +68,8 @@ RESEARCH_AGENT_ID=your_research_agent_id
 ANALYSIS_AGENT_ID=your_analysis_agent_id
 CREATIVE_AGENT_ID=your_creative_agent_id
 ```
+
+**⚠️ SECURITY**: Never commit your `.env` file! It's already in `.gitignore`. See [SECURITY.md](SECURITY.md) for best practices.
 
 ## 🎮 Usage
 
