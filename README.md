@@ -10,11 +10,20 @@ User Prompt → LangGraph Brain → Agent Selector → Dify Agents → Response
               Agent Tracking                    Agent Execution
 ```
 
-## 🤖 Three Specialized Agents
+## 🤖 Agents
 
+### Static Agents (Built-in)
 1. **Research Agent** - Handles research, data gathering, and information retrieval
 2. **Analysis Agent** - Performs analysis, evaluation, and decision-making tasks
 3. **Creative Agent** - Handles creative tasks, content generation, and brainstorming
+
+### Dynamic Agents (Create Your Own!)
+✨ **NEW**: Create unlimited custom agents with minimal effort!
+- Automatic Dify app creation
+- No manual configuration needed
+- Instant availability in the system
+
+[📖 Dynamic Agent Guide](DYNAMIC_AGENTS_GUIDE.md)
 
 ## 🚀 Features
 
@@ -23,6 +32,7 @@ User Prompt → LangGraph Brain → Agent Selector → Dify Agents → Response
 - **Agent Tracking**: Shows which agent(s) were used in the response
 - **Dify Integration**: Each agent is built and managed in Dify
 - **Conversation Memory**: Maintains context across interactions
+- **🆕 Dynamic Agent Creation**: Create custom agents in seconds with automatic Dify ID allocation
 
 ## 📋 Prerequisites
 
@@ -73,20 +83,40 @@ CREATIVE_AGENT_ID=your_creative_agent_id
 
 ## 🎮 Usage
 
+### Create Dynamic Agents (New!)
+
+```bash
+# Interactive CLI for creating agents
+python agent_creator.py
+
+# Or use programmatically
+python example_dynamic_agent.py
+```
+
 ### Command Line Interface
 
 ```bash
+# Static agents only
 python main.py
+
+# With dynamic agents
+python -c "from dynamic_agent_system import DynamicDifyLangGraphSystem; \
+system = DynamicDifyLangGraphSystem(); \
+system.process_query('Your query here')"
 ```
 
 ### Python API
 
 ```python
+# Static agents
 from agent_system import DifyLangGraphSystem
-
 system = DifyLangGraphSystem()
-result = system.process_query("Analyze the impact of AI on healthcare")
 
+# With dynamic agents (recommended)
+from dynamic_agent_system import DynamicDifyLangGraphSystem
+system = DynamicDifyLangGraphSystem()
+
+result = system.process_query("Analyze the impact of AI on healthcare")
 print(f"Response: {result['response']}")
 print(f"Agents Used: {result['agents_used']}")
 ```

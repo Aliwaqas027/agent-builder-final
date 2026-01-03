@@ -52,3 +52,6 @@ logs/
 htmlcov/
 final_config.py
 final_config.py.save
+
+# Dynamic Agents Registry
+agents_registry.json
