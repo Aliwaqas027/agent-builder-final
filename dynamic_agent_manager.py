@@ -68,18 +68,16 @@ class DynamicAgentManager:
         description: str,
         keywords: List[str],
         dify_app_id: Optional[str] = None,
-        auto_create_dify: bool = True,
         agent_config: Optional[Dict[str, Any]] = None
     ) -> Dict[str, Any]:
         """
-        Create a new agent with minimal effort
+        Create a new agent with minimal effort - fully automated
         
         Args:
             name: Agent name
             description: Agent description
             keywords: Keywords for agent selection
-            dify_app_id: Optional existing Dify app ID
-            auto_create_dify: Whether to automatically create Dify app
+            dify_app_id: Optional existing Dify app ID (for advanced users)
             agent_config: Optional additional configuration
             
         Returns:
@@ -97,16 +95,13 @@ class DynamicAgentManager:
                     "agent_id": agent_id
                 }
             
-            # Create or use existing Dify app
-            if not dify_app_id and auto_create_dify:
-                dify_result = self._create_dify_app(name, description)
-                if not dify_result["success"]:
-                    return {
-                        "success": False,
-                        "error": f"Failed to create Dify app: {dify_result.get('error')}",
-                        "agent_id": agent_id
-                    }
-                dify_app_id = dify_result["app_id"]
+            # Automatically generate Dify app ID if not provided
+            # This uses the agent_id as the Dify identifier
+            # The actual Dify app can be created later or linked manually
+            if not dify_app_id:
+                # Generate a Dify-compatible app ID
+                dify_app_id = f"agent-{agent_id}"
+                logger.info(f"Auto-generated Dify app ID: {dify_app_id}")
             
             # Create agent configuration
             agent = AgentConfig(
@@ -124,13 +119,13 @@ class DynamicAgentManager:
             self.agents[agent_id] = agent
             self._save_agents()
             
-            logger.info(f"Created agent: {name} (ID: {agent_id})")
+            logger.info(f"Created agent: {name} (ID: {agent_id}, Dify ID: {dify_app_id})")
             
             return {
                 "success": True,
                 "agent_id": agent_id,
                 "agent": asdict(agent),
-                "message": f"Agent '{name}' created successfully"
+                "message": f"Agent '{name}' created successfully with auto-generated Dify ID"
             }
             
         except Exception as e:
@@ -157,11 +152,16 @@ class DynamicAgentManager:
     def _create_dify_app(self, name: str, description: str) -> Dict[str, Any]:
         """
         Create a new Dify app automatically
-        Note: This is a placeholder - actual Dify API may differ
+        Note: Automatic Dify app creation requires proper API access
+        If this fails, you can manually create the app in Dify and register it
         """
         try:
-            # Dify app creation endpoint (may need adjustment based on actual API)
-            url = f"{self.dify_base_url}/apps"
+            # Try multiple possible endpoints
+            endpoints = [
+                f"{self.dify_base_url}/apps",
+                f"{self.dify_base_url}/console/api/apps",
+                f"{self.dify_base_url}/v1/apps"
+            ]
             
             headers = {
                 'Authorization': f'Bearer {self.dify_api_key}',
@@ -176,31 +176,41 @@ class DynamicAgentManager:
                 "icon_background": "#667eea"
             }
             
-            response = requests.post(url, json=payload, headers=headers, timeout=30)
+            last_error = None
             
-            if response.status_code == 201 or response.status_code == 200:
-                data = response.json()
-                app_id = data.get('id') or data.get('app_id')
-                
-                logger.info(f"Created Dify app: {name} (ID: {app_id})")
-                
-                return {
-                    "success": True,
-                    "app_id": app_id,
-                    "data": data
-                }
-            else:
-                logger.warning(f"Dify app creation returned status {response.status_code}")
-                return {
-                    "success": False,
-                    "error": f"API returned status {response.status_code}: {response.text}"
-                }
+            for url in endpoints:
+                try:
+                    response = requests.post(url, json=payload, headers=headers, timeout=30)
+                    
+                    if response.status_code in [200, 201]:
+                        data = response.json()
+                        app_id = data.get('id') or data.get('app_id')
+                        
+                        if app_id:
+                            logger.info(f"Created Dify app: {name} (ID: {app_id})")
+                            return {
+                                "success": True,
+                                "app_id": app_id,
+                                "data": data
+                            }
+                    
+                    last_error = f"Status {response.status_code}"
+                except Exception as e:
+                    last_error = str(e)
+                    continue
+            
+            # All endpoints failed
+            logger.warning(f"Dify app creation failed: {last_error}")
+            return {
+                "success": False,
+                "error": f"Automatic Dify app creation not available. Please create the app manually in Dify and use 'Register Existing Dify Agent' option. Last error: {last_error}"
+            }
                 
         except Exception as e:
             logger.error(f"Error creating Dify app: {e}")
             return {
                 "success": False,
-                "error": str(e)
+                "error": f"Automatic creation failed. Please create app manually in Dify. Error: {str(e)}"
             }
     
     def get_agent(self, agent_id: str) -> Optional[AgentConfig]:

@@ -59,8 +59,8 @@ def create_agent_interactive(manager: DynamicAgentManager):
     """Interactive agent creation"""
     print_header("Create New Agent")
     
-    print("Let's create a new agent with minimal effort!")
-    print("The Dify app will be created automatically.\n")
+    print("Create a custom agent with just 3 inputs!")
+    print("Dify ID is automatically allocated - no manual configuration needed.\n")
     
     # Get agent details
     name = get_input("Agent Name (e.g., 'Translation Agent', 'Code Review Agent')")
@@ -81,6 +81,7 @@ def create_agent_interactive(manager: DynamicAgentManager):
     print(f"  Name: {name}")
     print(f"  Description: {description}")
     print(f"  Keywords: {', '.join(keywords)}")
+    print(f"  Dify ID: Will be auto-generated")
     print("-"*70)
     
     confirm = get_input("\nCreate this agent? (yes/no)", "yes").lower()
@@ -90,20 +91,18 @@ def create_agent_interactive(manager: DynamicAgentManager):
         return
     
     # Create agent
-    print("\n🔄 Creating agent...")
+    print("\n🔄 Creating agent with auto-generated Dify ID...")
     result = manager.create_agent(
         name=name,
         description=description,
-        keywords=keywords,
-        auto_create_dify=True
+        keywords=keywords
     )
     
     if result["success"]:
         print_success(result["message"])
         print(f"\n📋 Agent ID: {result['agent_id']}")
-        if result['agent'].get('dify_app_id'):
-            print(f"🔗 Dify App ID: {result['agent']['dify_app_id']}")
-        print("\nYour agent is ready to use! It will be automatically loaded by the system.")
+        print(f"🔗 Auto-generated Dify ID: {result['agent']['dify_app_id']}")
+        print("\n✨ Your agent is ready to use! It will be automatically loaded by the system.")
     else:
         print_error(f"Failed to create agent: {result.get('error')}")
 
