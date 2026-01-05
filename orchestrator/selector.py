@@ -62,47 +62,6 @@ class AgentSelector:
         logger.info(f"LLM-based selection: {llm_agents}")
         return llm_agents
     
-    def select_agents_dynamic(self, query: str, agent_info: Dict[str, Dict[str, Any]]) -> List[str]:
-        """
-        Select appropriate agent(s) for the query from dynamic agent pool
-        
-        Args:
-            query: User query
-            agent_info: Dictionary of agent information with keywords and descriptions
-            
-        Returns:
-            List of agent IDs to use (in order of execution)
-        """
-        logger.info(f"Selecting from {len(agent_info)} agents for query: {query[:100]}...")
-        
-        # Keyword-based selection with dynamic agents
-        query_lower = query.lower()
-        scores = {}
-        
-        for agent_id, info in agent_info.items():
-            keywords = info.get('keywords', [])
-            score = sum(1 for keyword in keywords if keyword.lower() in query_lower)
-            if score > 0:
-                scores[agent_id] = score
-        
-        # Sort by score
-        sorted_agents = sorted(scores.items(), key=lambda x: x[1], reverse=True)
-        
-        # Select top agents
-        selected = []
-        if sorted_agents:
-            max_score = sorted_agents[0][1]
-            for agent_id, score in sorted_agents:
-                if score >= max_score * 0.5:
-                    selected.append(agent_id)
-        
-        # Default to first available agent if no match
-        if not selected and agent_info:
-            selected = [list(agent_info.keys())[0]]
-        
-        logger.info(f"Selected dynamic agents: {selected}")
-        return selected
-    
     def _keyword_based_selection(self, query: str) -> List[str]:
         """Fast keyword-based agent selection"""
         query_lower = query.lower()
